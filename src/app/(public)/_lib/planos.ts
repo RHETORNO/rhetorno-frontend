@@ -47,7 +47,7 @@ export const planos = [
         beneficios: [
             "Tudo do plano Essencial",
             "30 análises de currículo por mês",
-            "10 simulações de entrevista por mês com a nossa ia",
+            "10 simulações de entrevista por mês com a nossa IA",
         ]
     },
     {
@@ -60,7 +60,7 @@ export const planos = [
         preco: "R$ 129,90",
         beneficios: [
             "Tudo do plano Premium",
-            "20 simulações de entrevista por mês com a Orb",
+            "20 simulações de entrevista por mês com a nossa IA",
             "Relatórios comparativos da sua evolução",
         ]
     }
