@@ -15,7 +15,7 @@ const perguntas = [
     {
         id: "certificado",
         pergunta: "Os cursos têm certificado?",
-        resposta: "Sim. Ao concluir um curso você recebe um certificado de conclusão.",
+        resposta: "Sim. Ao concluir um curso você recebe um certificado de conclusão pelo o site que você foi encaminhado. Nossa plataforma não disponibiliza cursos próprios, mandamos o candidato para outras instituições parceiras.",
     },
     {
         id: "entrevista",

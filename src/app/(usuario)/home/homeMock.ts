@@ -1,4 +1,4 @@
-// Dados de exemplo da Home. Quando a API existir, é aqui que eles serão trocados.
+// Textos fixos da Home. O que é do usuário (análise, mentoria, vagas) vem do _lib/buscarHome.ts
 
 export type ProximoPassoDados = {
   etiqueta: string;
@@ -16,6 +16,8 @@ export type CardAcaoDados = {
   descricao: string;
   textoBotao: string;
   link: string;
+  // true no card da simulação, aí ele mostra a Orb que vai fazer a entrevista
+  comOrb?: boolean;
 };
 
 export type Etapa = {
@@ -33,18 +35,12 @@ type EstadoHome = {
 };
 
 type HomeDados = {
-  temCurriculo: boolean;
-  usuario: { nome: string };
   realizar: EstadoHome;
   primeiroUso: EstadoHome;
   etapas: Etapa[];
 };
 
 export const homeMock: HomeDados = {
-  // false mostra "Primeiro uso"; true mostra "Realizar"
-  temCurriculo: false,
-  usuario: { nome: "Usuário" },
-
   realizar: {
     saudacao: "Olá",
     subtitulo: "Veja o que falta para você se candidatar com confiança",
@@ -66,6 +62,7 @@ export const homeMock: HomeDados = {
           "Simule uma entrevista para Front-end Júnior e receba um retorno sobre suas respostas em 15 minutos.",
         textoBotao: "Começar simulação",
         link: "/mentoria-ia",
+        comOrb: true,
       },
     ],
   },
@@ -92,6 +89,7 @@ export const homeMock: HomeDados = {
           "Pratique com uma entrevista simulada por IA. Treine após enviar o seu currículo",
         textoBotao: "Começar simulação",
         link: "/mentoria-ia",
+        comOrb: true,
       },
       {
         titulo: "Conheça a trilha de cursos",
