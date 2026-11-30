@@ -133,43 +133,43 @@ const AgendarMentoria = ({ mentor, servicos, minhas }: Props) => {
     return (
       <section
         aria-live="polite"
-        className="flex flex-col gap-5 rounded-[16px] border border-[#d9d9d9] bg-white p-6 shadow-[0px_2px_6px_rgba(0,0,0,0.06)]"
+        className="flex flex-col gap-5 rounded-[16px] border border-[#d9d9d9] dark:border-border bg-white dark:bg-card p-6 shadow-[0px_2px_6px_rgba(0,0,0,0.06)]"
       >
         <div className="flex flex-col items-center gap-3 text-center">
-          <span className="flex size-14 items-center justify-center rounded-full bg-[#e8edf8] text-[#0f1b3d]">
+          <span className="flex size-14 items-center justify-center rounded-full bg-[#e8edf8] dark:bg-blue-500/15 text-[#0f1b3d] dark:text-blue-200">
             <CalendarCheck className="size-7" aria-hidden />
           </span>
-          <h2 className="text-xl font-semibold text-[#2d2d2d]">Mentoria agendada</h2>
-          <p className="text-sm text-[#595959]">Sua sessão com {mentor.nome.split(" ")[0]} está confirmada.</p>
+          <h2 className="text-xl font-semibold text-[#2d2d2d] dark:text-foreground">Mentoria agendada</h2>
+          <p className="text-sm text-[#595959] dark:text-muted-foreground">Sua sessão com {mentor.nome.split(" ")[0]} está confirmada.</p>
         </div>
 
-        <dl className="flex flex-col gap-3 rounded-[12px] bg-[#f1f3f7] p-4 text-sm">
+        <dl className="flex flex-col gap-3 rounded-[12px] bg-[#f1f3f7] dark:bg-muted p-4 text-sm">
           <div className="flex justify-between gap-3">
-            <dt className="text-[#595959]">Dia</dt>
-            <dd className="text-right font-semibold text-[#2d2d2d] first-letter:uppercase">
+            <dt className="text-[#595959] dark:text-muted-foreground">Dia</dt>
+            <dd className="text-right font-semibold text-[#2d2d2d] dark:text-foreground first-letter:uppercase">
               {confirmacao.dataPorExtenso}
             </dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-[#595959]">Horário</dt>
-            <dd className="font-semibold text-[#2d2d2d]">
+            <dt className="text-[#595959] dark:text-muted-foreground">Horário</dt>
+            <dd className="font-semibold text-[#2d2d2d] dark:text-foreground">
               {confirmacao.hora} às {confirmacao.fim}
             </dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-[#595959]">Mentoria</dt>
-            <dd className="text-right font-semibold text-[#2d2d2d]">{confirmacao.servicoNome}</dd>
+            <dt className="text-[#595959] dark:text-muted-foreground">Mentoria</dt>
+            <dd className="text-right font-semibold text-[#2d2d2d] dark:text-foreground">{confirmacao.servicoNome}</dd>
           </div>
         </dl>
 
         {linkVisivel ? (
-          <div className="flex flex-col gap-2 rounded-[12px] border border-[#d9d9d9] p-4">
-            <p className="text-sm font-semibold text-[#0f1b3d]">Seu link de mentoria</p>
+          <div className="flex flex-col gap-2 rounded-[12px] border border-[#d9d9d9] dark:border-border p-4">
+            <p className="text-sm font-semibold text-[#0f1b3d] dark:text-blue-200">Seu link de mentoria</p>
             <a
               href={confirmacao.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm break-all text-[#0f1b3d] underline underline-offset-2"
+              className="text-sm break-all text-[#0f1b3d] dark:text-blue-200 underline underline-offset-2"
             >
               {confirmacao.link}
               <span className="sr-only">(abre em outra aba)</span>
@@ -178,7 +178,7 @@ const AgendarMentoria = ({ mentor, servicos, minhas }: Props) => {
               <button
                 type="button"
                 onClick={copiarLink}
-                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-[#0f1b3d] px-3 text-sm font-semibold text-white transition hover:bg-[#0f1b3d]/90"
+                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-[#0f1b3d] dark:bg-blue-500 px-3 text-sm font-semibold text-white transition hover:bg-[#0f1b3d]/90 dark:hover:bg-blue-400"
               >
                 {copiado ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
                 {copiado ? "Copiado!" : "Copiar link"}
@@ -187,7 +187,7 @@ const AgendarMentoria = ({ mentor, servicos, minhas }: Props) => {
                 href={confirmacao.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] border border-[#0f1b3d] bg-white px-3 text-sm font-semibold text-[#0f1b3d] transition hover:bg-gray-200/90"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] border border-[#0f1b3d] dark:border-blue-300/50 bg-white dark:bg-card px-3 text-sm font-semibold text-[#0f1b3d] dark:text-blue-200 transition hover:bg-gray-200/90"
               >
                 <ExternalLink className="size-4" aria-hidden />
                 Abrir
@@ -198,7 +198,7 @@ const AgendarMentoria = ({ mentor, servicos, minhas }: Props) => {
           <button
             type="button"
             onClick={() => setLinkVisivel(true)}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[#0f1b3d] px-4 text-sm font-semibold text-white transition duration-200 hover:bg-[#1c2d5c] hover:shadow-[0_4px_12px_-2px_rgba(15,27,61,0.25)] active:scale-95"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[#0f1b3d] dark:bg-blue-500 px-4 text-sm font-semibold text-white transition duration-200 hover:bg-[#1c2d5c] dark:hover:bg-blue-400 hover:shadow-[0_4px_12px_-2px_rgba(15,27,61,0.25)] active:scale-95"
           >
             <Link2 className="size-4" aria-hidden />
             Obtenha seu link de mentoria agora
@@ -208,7 +208,7 @@ const AgendarMentoria = ({ mentor, servicos, minhas }: Props) => {
         <button
           type="button"
           onClick={agendarOutro}
-          className="text-sm font-medium text-[#595959] underline-offset-2 hover:text-[#0f1b3d] hover:underline"
+          className="text-sm font-medium text-[#595959] dark:text-muted-foreground underline-offset-2 hover:text-[#0f1b3d] dark:hover:text-blue-100 hover:underline"
         >
           Agendar outro horário
         </button>
@@ -217,18 +217,18 @@ const AgendarMentoria = ({ mentor, servicos, minhas }: Props) => {
   }
 
   return (
-    <section className="flex flex-col gap-5 rounded-[16px] border border-[#d9d9d9] bg-white p-5 shadow-[0px_2px_6px_rgba(0,0,0,0.06)] md:p-6">
-      <header className="flex items-end justify-between gap-3 border-b border-[#e5e5e5] pb-4">
+    <section className="flex flex-col gap-5 rounded-[16px] border border-[#d9d9d9] dark:border-border bg-white dark:bg-card p-5 shadow-[0px_2px_6px_rgba(0,0,0,0.06)] md:p-6">
+      <header className="flex items-end justify-between gap-3 border-b border-[#e5e5e5] dark:border-border pb-4">
         <div>
-          <h2 className="text-lg font-semibold text-[#2d2d2d]">Agendar mentoria</h2>
-          <p className="flex items-center gap-1.5 text-sm text-[#595959]">
+          <h2 className="text-lg font-semibold text-[#2d2d2d] dark:text-foreground">Agendar mentoria</h2>
+          <p className="flex items-center gap-1.5 text-sm text-[#595959] dark:text-muted-foreground">
             <Clock className="size-3.5" aria-hidden />
             {formatarDuracao(mentor.duracaoMinutos)} por sessão
           </p>
         </div>
         <p className="text-right">
-          <span className="block text-xl font-bold text-[#2d2d2d]">{formatarPreco(mentor.valorSessao)}</span>
-          <span className="text-xs text-[#8a8a8a]">por sessão</span>
+          <span className="block text-xl font-bold text-[#2d2d2d] dark:text-foreground">{formatarPreco(mentor.valorSessao)}</span>
+          <span className="text-xs text-[#8a8a8a] dark:text-muted-foreground">por sessão</span>
         </p>
       </header>
 
@@ -238,7 +238,7 @@ const AgendarMentoria = ({ mentor, servicos, minhas }: Props) => {
           <select
             value={servicoId}
             onChange={(evento) => setServicoId(evento.target.value)}
-            className="h-11 w-full appearance-none truncate rounded-[10px] border border-[#d9d9d9] bg-white pr-9 pl-3 text-sm text-[#2d2d2d] outline-none transition focus:border-[#0f1b3d] focus:ring-2 focus:ring-[#0f1b3d]/15"
+            className="h-11 w-full appearance-none truncate rounded-[10px] border border-[#d9d9d9] dark:border-border bg-white dark:bg-card pr-9 pl-3 text-sm text-[#2d2d2d] dark:text-foreground outline-none transition focus:border-[#0f1b3d] dark:focus:border-blue-300/50 focus:ring-2 focus:ring-[#0f1b3d]/15 dark:focus:ring-blue-400/25"
           >
             <option value="">Escolha o que você quer trabalhar</option>
             {servicos.map((servico) => (
@@ -248,7 +248,7 @@ const AgendarMentoria = ({ mentor, servicos, minhas }: Props) => {
             ))}
           </select>
           <ChevronDown
-            className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-[#8a8a8a]"
+            className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-[#8a8a8a] dark:text-muted-foreground"
             aria-hidden
           />
         </span>
@@ -256,10 +256,10 @@ const AgendarMentoria = ({ mentor, servicos, minhas }: Props) => {
 
       <div className="flex flex-col gap-2">
         <Passo numero={2} titulo="Dia" />
-        <p className="text-xs text-[#8a8a8a]">
+        <p className="text-xs text-[#8a8a8a] dark:text-muted-foreground">
           Atende {mentor.agenda.diasSemana.map((numero) => nomesDias[numero]).join(", ")}
         </p>
-        <div className="rounded-[12px] border border-[#e5e5e5] p-3">
+        <div className="rounded-[12px] border border-[#e5e5e5] dark:border-border p-3">
           <CalendarioMes
             meses={meses}
             mes={mes}
@@ -276,7 +276,7 @@ const AgendarMentoria = ({ mentor, servicos, minhas }: Props) => {
         <div className="flex flex-col gap-2">
           <Passo numero={3} titulo="Turno e horário" />
 
-          <div className="flex gap-1 rounded-xl bg-[#f1f3f7] p-1" role="group" aria-label="Turno">
+          <div className="flex gap-1 rounded-xl bg-[#f1f3f7] dark:bg-muted p-1" role="group" aria-label="Turno">
             {turnosDoMentor.map((item) => {
               const temLivre = horariosDia.some((h) => h.turno === item.id && situacao(dia, h) === "livre");
               const ativo = turno === item.id;
@@ -291,11 +291,11 @@ const AgendarMentoria = ({ mentor, servicos, minhas }: Props) => {
                   }}
                   aria-pressed={ativo}
                   className={`flex flex-1 flex-col items-center rounded-lg px-2 py-1.5 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                    ativo ? "bg-white font-semibold text-[#0f1b3d] shadow-sm" : "text-[#595959] hover:text-[#2d2d2d]"
+                    ativo ? "bg-white dark:bg-card font-semibold text-[#0f1b3d] dark:text-blue-200 shadow-sm" : "text-[#595959] dark:text-muted-foreground hover:text-[#2d2d2d] dark:hover:text-foreground"
                   }`}
                 >
                   {NOMES_TURNO[item.id]}
-                  <span className="text-[11px] font-normal text-[#8a8a8a]">{item.faixa}</span>
+                  <span className="text-[11px] font-normal text-[#8a8a8a] dark:text-muted-foreground">{item.faixa}</span>
                 </button>
               );
             })}
@@ -314,12 +314,12 @@ const AgendarMentoria = ({ mentor, servicos, minhas }: Props) => {
                   aria-pressed={escolhido}
                   className={`flex flex-col items-center rounded-[10px] border px-3 py-2 text-sm tabular-nums transition ${
                     escolhido
-                      ? "border-[#0f1b3d] bg-[#0f1b3d] font-semibold text-white"
+                      ? "border-[#0f1b3d] dark:border-blue-300/50 bg-[#0f1b3d] dark:bg-blue-500 font-semibold text-white"
                       : estado === "livre"
-                        ? "border-[#d9d9d9] text-[#2d2d2d] hover:border-[#0f1b3d]"
+                        ? "border-[#d9d9d9] dark:border-border text-[#2d2d2d] dark:text-foreground hover:border-[#0f1b3d] dark:hover:border-blue-300/60"
                         : estado === "seu"
-                          ? "cursor-not-allowed border-[#c3d1ef] bg-[#e8edf8] text-[#0f1b3d]"
-                          : "cursor-not-allowed border-[#eeeeee] text-[#c9cfd9]"
+                          ? "cursor-not-allowed border-[#c3d1ef] dark:border-blue-300/30 bg-[#e8edf8] dark:bg-blue-500/15 text-[#0f1b3d] dark:text-blue-200"
+                          : "cursor-not-allowed border-[#eeeeee] dark:border-border text-[#c9cfd9] dark:text-muted-foreground/40"
                   }`}
                 >
                   <span className={estado === "reservado" ? "line-through" : ""}>{item.hora}</span>
@@ -335,16 +335,16 @@ const AgendarMentoria = ({ mentor, servicos, minhas }: Props) => {
         </div>
       )}
 
-      <div className="flex flex-col gap-3 border-t border-[#e5e5e5] pt-4">
+      <div className="flex flex-col gap-3 border-t border-[#e5e5e5] dark:border-border pt-4">
         {dia && horarioEscolhido && (
-          <p className="text-sm text-[#595959]">
-            <span className="font-semibold text-[#2d2d2d] first-letter:uppercase">{dataPorExtenso}</span>, das{" "}
+          <p className="text-sm text-[#595959] dark:text-muted-foreground">
+            <span className="font-semibold text-[#2d2d2d] dark:text-foreground first-letter:uppercase">{dataPorExtenso}</span>, das{" "}
             {horarioEscolhido.hora} às {horarioEscolhido.fim}
           </p>
         )}
 
         {erro && (
-          <p role="alert" className="text-center text-sm font-medium text-[#c62828]">
+          <p role="alert" className="text-center text-sm font-medium text-[#c62828] dark:text-red-400">
             {erro}
           </p>
         )}
@@ -353,13 +353,13 @@ const AgendarMentoria = ({ mentor, servicos, minhas }: Props) => {
           type="button"
           disabled={!pronto || agendando}
           onClick={confirmar}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[#0f1b3d] px-4 text-sm font-semibold text-white transition duration-200 hover:bg-[#1c2d5c] hover:shadow-[0_4px_12px_-2px_rgba(15,27,61,0.25)] active:scale-95 disabled:cursor-not-allowed disabled:bg-[#e5e5e5] disabled:text-[#8a8a8a] disabled:hover:shadow-none disabled:hover:bg-[#e5e5e5] disabled:active:scale-100"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[#0f1b3d] dark:bg-blue-500 px-4 text-sm font-semibold text-white transition duration-200 hover:bg-[#1c2d5c] dark:hover:bg-blue-400 hover:shadow-[0_4px_12px_-2px_rgba(15,27,61,0.25)] active:scale-95 disabled:cursor-not-allowed disabled:bg-[#e5e5e5] dark:disabled:bg-muted disabled:text-[#8a8a8a] dark:disabled:text-muted-foreground disabled:hover:shadow-none disabled:hover:bg-[#e5e5e5] dark:disabled:hover:bg-muted disabled:active:scale-100"
         >
           <CalendarCheck className="size-4" aria-hidden />
           {agendando ? "Agendando..." : "Confirmar agendamento"}
         </button>
         {!pronto && (
-          <p className="text-center text-xs text-[#8a8a8a]">
+          <p className="text-center text-xs text-[#8a8a8a] dark:text-muted-foreground">
             {!servicoEscolhido ? "Escolha o tipo de mentoria" : !dia ? "Escolha um dia" : "Escolha um horário"} para continuar
           </p>
         )}
@@ -370,8 +370,8 @@ const AgendarMentoria = ({ mentor, servicos, minhas }: Props) => {
 
 const Passo = ({ numero, titulo }: { numero: number; titulo: string }) => {
   return (
-    <span className="flex items-center gap-2 text-sm font-semibold text-[#2d2d2d]">
-      <span className="flex size-5 items-center justify-center rounded-full bg-[#0f1b3d] text-[11px] text-white">
+    <span className="flex items-center gap-2 text-sm font-semibold text-[#2d2d2d] dark:text-foreground">
+      <span className="flex size-5 items-center justify-center rounded-full bg-[#0f1b3d] dark:bg-blue-500 text-[11px] text-white">
         {numero}
       </span>
       {titulo}

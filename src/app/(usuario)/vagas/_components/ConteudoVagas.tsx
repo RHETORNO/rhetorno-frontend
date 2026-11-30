@@ -24,15 +24,15 @@ export default async function ConteudoVagas({ searchParams }: Props) {
     <div className="flex flex-col">
       <div className="sticky top-0 z-20 flex flex-col gap-3 bg-background pt-2 pb-6">
         <header>
-          <h1 className="text-3xl text-black font-semibold py-1">Vagas</h1>
-          <p className="text-sm text-[#64748b] py-[0.2px]">
+          <h1 className="text-3xl text-black dark:text-foreground font-semibold py-1">Vagas</h1>
+          <p className="text-sm text-[#64748b] dark:text-muted-foreground py-[0.2px]">
             Encontre oportunidades que combinam com o seu perfil
           </p>
         </header>
 
         <BarraBusca key={JSON.stringify(filtros)} filtros={filtros} />
 
-        <p className="text-sm text-[#595959]">
+        <p className="text-sm text-[#595959] dark:text-muted-foreground">
           {vagas.length} {vagas.length === 1 ? "vaga encontrada" : "vagas encontradas"}
         </p>
       </div>

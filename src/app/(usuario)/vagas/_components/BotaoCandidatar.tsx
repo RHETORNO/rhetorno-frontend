@@ -15,7 +15,7 @@ export default function BotaoCandidatar({ idVaga, url, jaCandidatou }: Props) {
 
   if (!url) {
     return (
-      <span className="inline-flex h-11 items-center rounded-[10px] bg-[#f1f3f7] px-5 text-sm font-semibold text-[#595959]">
+      <span className="inline-flex h-11 items-center rounded-[10px] bg-[#f1f3f7] dark:bg-muted px-5 text-sm font-semibold text-[#595959] dark:text-muted-foreground">
         Candidatura indisponível
       </span>
     );
@@ -35,7 +35,7 @@ export default function BotaoCandidatar({ idVaga, url, jaCandidatou }: Props) {
       type="button"
       onClick={candidatar}
       disabled={pendente}
-      className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[10px] bg-gradient-to-r from-black to-blue-800/95 px-5 text-sm font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:brightness-125 active:scale-95 disabled:opacity-60"
+      className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[10px] bg-[#0f1b3d] dark:bg-blue-500 px-5 text-sm font-semibold text-white transition duration-200 hover:bg-[#1c2d5c] dark:hover:bg-blue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f1b3d] dark:focus-visible:outline-blue-300 active:scale-95 disabled:opacity-60"
     >
       {jaCandidatou ? "Abrir candidatura" : "Candidatar-se"}
       <ExternalLink className="size-4" aria-hidden />

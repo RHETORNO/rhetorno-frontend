@@ -37,8 +37,8 @@ export default function BotaoSalvar({ idCurso, salvo, tamanho = "normal" }: Prop
           "inline-flex cursor-pointer items-center gap-2 rounded-[10px] border font-semibold transition duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60",
           tamanho === "pequeno" ? "h-9 px-3 text-xs" : "h-11 px-5 text-sm",
           salvo
-            ? "border-[#1a56db] bg-[#eaf1ff] text-[#1a56db]"
-            : "border-[#d9d9d9] bg-white text-[#2d2d2d] hover:border-[#1a56db]",
+            ? "border-[#1a56db] dark:border-blue-400 bg-[#eaf1ff] dark:bg-blue-500/15 text-[#1a56db] dark:text-blue-300"
+            : "border-[#d9d9d9] dark:border-border bg-white dark:bg-card text-[#2d2d2d] dark:text-foreground hover:border-[#1a56db] dark:hover:border-blue-400",
         )}
       >
         <Bookmark

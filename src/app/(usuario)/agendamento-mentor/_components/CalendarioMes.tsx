@@ -21,7 +21,7 @@ export default function CalendarioMes({ meses, mes, aoTrocarMes, hoje, seleciona
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#f1f3f7] p-1" role="group" aria-label="Mês">
+      <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#f1f3f7] dark:bg-muted p-1" role="group" aria-label="Mês">
         {meses.map((opcao) => {
           const ativo = opcao.getTime() === mes.getTime();
           const nome = opcao.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
@@ -34,18 +34,18 @@ export default function CalendarioMes({ meses, mes, aoTrocarMes, hoje, seleciona
               aria-pressed={ativo}
               aria-label={opcao.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
               className={`rounded-lg px-2 py-1.5 text-sm capitalize transition ${
-                ativo ? "bg-white font-semibold text-[#0f1b3d] shadow-sm" : "text-[#595959] hover:text-[#2d2d2d]"
+                ativo ? "bg-white dark:bg-card font-semibold text-[#0f1b3d] dark:text-blue-200 shadow-sm" : "text-[#595959] dark:text-muted-foreground hover:text-[#2d2d2d] dark:hover:text-foreground"
               }`}
             >
               {nome}
-              {outroAno && <span className="ml-1 text-[11px] font-normal text-[#8a8a8a]">{opcao.getFullYear()}</span>}
+              {outroAno && <span className="ml-1 text-[11px] font-normal text-[#8a8a8a] dark:text-muted-foreground">{opcao.getFullYear()}</span>}
             </button>
           );
         })}
       </div>
 
       <div>
-        <div className="grid grid-cols-7 text-center text-xs font-medium text-[#9aa3b2]" aria-hidden>
+        <div className="grid grid-cols-7 text-center text-xs font-medium text-[#9aa3b2] dark:text-muted-foreground" aria-hidden>
           {LETRAS_DIAS.map((letra, posicao) => (
             <span key={posicao} className="py-1">
               {letra}
@@ -74,12 +74,12 @@ export default function CalendarioMes({ meses, mes, aoTrocarMes, hoje, seleciona
                 aria-label={`${dia.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}${livre ? "" : ", indisponível"}`}
                 className={`relative flex aspect-square items-center justify-center rounded-lg text-sm tabular-nums transition ${
                   escolhido
-                    ? "bg-[#0f1b3d] font-semibold text-white shadow-sm"
+                    ? "bg-[#0f1b3d] dark:bg-blue-500 font-semibold text-white shadow-sm"
                     : passou
-                      ? "cursor-not-allowed bg-[#f1f3f7] text-[#c0c6d0]"
+                      ? "cursor-not-allowed bg-[#f1f3f7] dark:bg-muted text-[#c0c6d0] dark:text-muted-foreground/40"
                       : livre
-                        ? "bg-[#e8edf8] font-medium text-[#0f1b3d] hover:bg-[#c3d1ef]"
-                        : "cursor-not-allowed text-[#c9cfd9]"
+                        ? "bg-[#e8edf8] dark:bg-blue-500/15 font-medium text-[#0f1b3d] dark:text-blue-200 hover:bg-[#c3d1ef] dark:hover:bg-blue-500/25"
+                        : "cursor-not-allowed text-[#c9cfd9] dark:text-muted-foreground/40"
                 }`}
               >
                 {dia.getDate()}
@@ -90,15 +90,15 @@ export default function CalendarioMes({ meses, mes, aoTrocarMes, hoje, seleciona
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#8a8a8a]" aria-hidden>
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#8a8a8a] dark:text-muted-foreground" aria-hidden>
         <span className="flex items-center gap-1">
-          <span className="size-2.5 rounded-sm bg-[#e8edf8] ring-1 ring-[#c3d1ef]" /> Disponível
+          <span className="size-2.5 rounded-sm bg-[#e8edf8] dark:bg-blue-500/15 ring-1 ring-[#c3d1ef] dark:ring-blue-300/30" /> Disponível
         </span>
         <span className="flex items-center gap-1">
-          <span className="size-2.5 rounded-sm bg-[#f1f3f7]" /> Já passou
+          <span className="size-2.5 rounded-sm bg-[#f1f3f7] dark:bg-muted" /> Já passou
         </span>
         <span className="flex items-center gap-1">
-          <span className="size-2.5 rounded-sm bg-[#0f1b3d]" /> Escolhido
+          <span className="size-2.5 rounded-sm bg-[#0f1b3d] dark:bg-blue-500" /> Escolhido
         </span>
       </div>
     </div>

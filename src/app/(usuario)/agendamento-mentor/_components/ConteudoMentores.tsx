@@ -29,7 +29,7 @@ const ConteudoMentores = async ({ searchParams }: Props) => {
         <SemMentores />
       ) : (
         <>
-          <p className="text-sm text-[#595959]" aria-live="polite">
+          <p className="text-sm text-[#595959] dark:text-muted-foreground" aria-live="polite">
             {mentores.length} {mentores.length === 1 ? "mentor disponível" : "mentores disponíveis"}
           </p>
 

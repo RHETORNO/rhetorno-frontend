@@ -38,22 +38,22 @@ const ItemMentoria = ({ mentoria }: { mentoria: MinhaMentoria }) => {
   };
 
   return (
-    <li className="flex flex-col gap-3 rounded-[16px] border border-[#d9d9d9] bg-white p-4 shadow-[0px_2px_6px_rgba(0,0,0,0.06)]">
+    <li className="flex flex-col gap-3 rounded-[16px] border border-[#d9d9d9] dark:border-border bg-white dark:bg-card p-4 shadow-[0px_2px_6px_rgba(0,0,0,0.06)]">
       <div className="flex items-center gap-3">
-        <div className="flex w-14 shrink-0 flex-col items-center rounded-[10px] bg-[#0f1b3d] py-1.5 text-white">
+        <div className="flex w-14 shrink-0 flex-col items-center rounded-[10px] bg-[#0f1b3d] dark:bg-blue-500 py-1.5 text-white">
           <span className="text-[11px] font-semibold uppercase opacity-70">{semana}</span>
           <span className="text-xl leading-tight font-semibold">{dia?.getDate()}</span>
           <span className="text-[11px] uppercase opacity-70">{mes}</span>
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <p className="truncate text-sm font-semibold text-[#2d2d2d]">{mentoria.servicoNome}</p>
-          <p className="text-sm text-[#595959]">
+          <p className="truncate text-sm font-semibold text-[#2d2d2d] dark:text-foreground">{mentoria.servicoNome}</p>
+          <p className="text-sm text-[#595959] dark:text-muted-foreground">
             {mentoria.hora} às {mentoria.fim}
           </p>
           <Link
             href={`/agendamento-mentor/${mentoria.mentorId}`}
-            className="flex w-fit items-center gap-1.5 text-sm text-[#595959] hover:text-[#0f1b3d]"
+            className="flex w-fit items-center gap-1.5 text-sm text-[#595959] dark:text-muted-foreground hover:text-[#0f1b3d] dark:hover:text-blue-100"
           >
             {mentoria.fotoUrl && (
               <Image src={mentoria.fotoUrl} alt="" width={20} height={20} className="size-5 rounded-full object-cover" />
@@ -64,12 +64,12 @@ const ItemMentoria = ({ mentoria }: { mentoria: MinhaMentoria }) => {
       </div>
 
       {linkVisivel && (
-        <div className="flex items-center gap-2 rounded-lg bg-[#e8edf8] px-3 py-2">
+        <div className="flex items-center gap-2 rounded-lg bg-[#e8edf8] dark:bg-blue-500/15 px-3 py-2">
           <a
             href={mentoria.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-w-0 flex-1 truncate text-xs font-medium text-[#0f1b3d] underline underline-offset-2"
+            className="min-w-0 flex-1 truncate text-xs font-medium text-[#0f1b3d] dark:text-blue-200 underline underline-offset-2"
           >
             {mentoria.link}
             <span className="sr-only">(abre em outra aba)</span>
@@ -78,7 +78,7 @@ const ItemMentoria = ({ mentoria }: { mentoria: MinhaMentoria }) => {
             type="button"
             onClick={copiar}
             aria-label="Copiar link"
-            className="shrink-0 rounded-md p-1 text-[#0f1b3d] transition hover:bg-white"
+            className="shrink-0 rounded-md p-1 text-[#0f1b3d] dark:text-blue-200 transition hover:bg-white dark:hover:bg-blue-500/20"
           >
             {copiado ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
           </button>
@@ -86,21 +86,21 @@ const ItemMentoria = ({ mentoria }: { mentoria: MinhaMentoria }) => {
       )}
 
       {erro && (
-        <p role="alert" className="text-sm font-medium text-[#c62828]">
+        <p role="alert" className="text-sm font-medium text-[#c62828] dark:text-red-400">
           {erro}
         </p>
       )}
 
-      <div className="flex items-center justify-between gap-2 border-t border-[#e5e5e5] pt-3">
+      <div className="flex items-center justify-between gap-2 border-t border-[#e5e5e5] dark:border-border pt-3">
         {confirmandoCancelamento ? (
           <>
-            <span className="text-sm text-[#595959]">Cancelar esta mentoria?</span>
+            <span className="text-sm text-[#595959] dark:text-muted-foreground">Cancelar esta mentoria?</span>
             <span className="flex gap-1">
               <button
                 type="button"
                 disabled={cancelando}
                 onClick={() => setConfirmandoCancelamento(false)}
-                className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#595959] transition hover:bg-[#f1f3f7] disabled:opacity-50"
+                className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#595959] dark:text-muted-foreground transition hover:bg-[#f1f3f7] dark:hover:bg-muted disabled:opacity-50"
               >
                 Não
               </button>
@@ -119,7 +119,7 @@ const ItemMentoria = ({ mentoria }: { mentoria: MinhaMentoria }) => {
             <button
               type="button"
               onClick={() => setLinkVisivel((atual) => !atual)}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-[#0f1b3d] transition hover:bg-[#f1f3f7]"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-[#0f1b3d] dark:text-blue-200 transition hover:bg-[#f1f3f7] dark:hover:bg-muted"
             >
               <Link2 className="size-4" aria-hidden />
               {linkVisivel ? "Esconder link" : "Ver link da mentoria"}
@@ -127,7 +127,7 @@ const ItemMentoria = ({ mentoria }: { mentoria: MinhaMentoria }) => {
             <button
               type="button"
               onClick={() => setConfirmandoCancelamento(true)}
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm font-medium text-[#8a8a8a] transition hover:bg-[#fdecec] hover:text-[#c62828]"
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm font-medium text-[#8a8a8a] dark:text-muted-foreground transition hover:bg-[#fdecec] dark:hover:bg-red-500/10 hover:text-[#c62828] dark:hover:text-red-400"
             >
               <X className="size-4" aria-hidden />
               Cancelar
@@ -145,10 +145,10 @@ const MinhasMentorias = ({ mentorias }: { mentorias: MinhaMentoria[] }) => {
 
   return (
     <section aria-labelledby="titulo-minhas-mentorias" className="flex flex-col gap-3">
-      <h2 id="titulo-minhas-mentorias" className="flex items-center gap-2 text-base font-semibold text-[#2d2d2d]">
-        <CalendarCheck className="size-5 text-[#0f1b3d]" aria-hidden />
+      <h2 id="titulo-minhas-mentorias" className="flex items-center gap-2 text-base font-semibold text-[#2d2d2d] dark:text-foreground">
+        <CalendarCheck className="size-5 text-[#0f1b3d] dark:text-blue-200" aria-hidden />
         Suas mentorias
-        <span className="rounded-full bg-[#e8edf8] px-2 py-0.5 text-xs text-[#0f1b3d]">{mentorias.length}</span>
+        <span className="rounded-full bg-[#e8edf8] dark:bg-blue-500/15 px-2 py-0.5 text-xs text-[#0f1b3d] dark:text-blue-200">{mentorias.length}</span>
       </h2>
 
       <ul className="grid gap-3 md:grid-cols-2">
