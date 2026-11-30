@@ -38,6 +38,9 @@ const quebrarData = (iso: string) => {
   return { dia: formatoDia.format(data), hora: formatoHora.format(data) };
 };
 
+// "hoje" no fuso de SP, senão depois das 21h o servidor já acha que é amanhã
+export const diaDeHoje = () => formatoDia.format(new Date());
+
 const turnoDa = (hora: string): Turno => {
   const h = Number(hora.slice(0, 2));
   if (h < 12) return "manha";
@@ -185,16 +188,19 @@ type LinhaMentoria = {
   horario_disponivel: { inicio: string; fim: string };
 };
 
-export const buscarMinhasMentorias = async (): Promise<MinhaMentoria[]> => {
+// sem "diasAtras" vem só as que ainda não acabaram; a agenda pede uns dias pra trás pra mostrar as antigas
+export const buscarMinhasMentorias = async ({ diasAtras = 0 }: { diasAtras?: number } = {}): Promise<MinhaMentoria[]> => {
   const user = await getCurrentUser();
   const supabase = await createClient();
+  const agora = new Date();
+  const desde = new Date(agora.getTime() - diasAtras * 24 * 60 * 60 * 1000);
 
   const { data, error } = await supabase
     .from("mentoria")
     .select("id, tipo, link_chamada, idmentor, idhorario_disponivel, horario_disponivel!inner(inicio, fim)")
     .eq("idperfil", user.id)
     .neq("status", "cancelada")
-    .gte("horario_disponivel.fim", new Date().toISOString());
+    .gte("horario_disponivel.fim", desde.toISOString());
 
   if (error) throw new Error(error.message);
 
@@ -227,6 +233,7 @@ export const buscarMinhasMentorias = async (): Promise<MinhaMentoria[]> => {
         hora: inicio.hora,
         fim: quebrarData(linha.horario_disponivel.fim).hora,
         link: linha.link_chamada ?? "",
+        encerrada: new Date(linha.horario_disponivel.fim) < agora,
       };
     })
     .sort((a, b) => `${a.dia} ${a.hora}`.localeCompare(`${b.dia} ${b.hora}`));

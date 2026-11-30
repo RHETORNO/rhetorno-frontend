@@ -1,22 +1,35 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { CalendarPlus, ChevronLeft, ChevronRight, Video } from "lucide-react";
+import { chaveDia, lerData } from "../../agendamento-mentor/_lib/horarios";
+import type { MinhaMentoria } from "../../agendamento-mentor/_lib/tipos";
 
-const DIAS_DA_SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const diasDaSemana = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-function mesmoDia(a: Date, b: Date) {
-  return a.toDateString() === b.toDateString();
-}
+const mesmoDia = (a: Date, b: Date) => chaveDia(a) === chaveDia(b);
 
-export default function Calendario() {
-  const hoje = new Date();
+type Props = {
+  hoje: string; // "2026-11-30", já no fuso de SP
+  mentorias: MinhaMentoria[];
+};
+
+const Calendario = ({ hoje: hojeTexto, mentorias }: Props) => {
+  const [hoje] = useState(() => lerData(hojeTexto) ?? new Date());
 
   const [mesAtual, setMesAtual] = useState(
     new Date(hoje.getFullYear(), hoje.getMonth(), 1)
   );
   const [diaSelecionado, setDiaSelecionado] = useState(hoje); //Começa com o dia de hoje selecionado.
   const [direcao, setDirecao] = useState<"anterior" | "proximo">("proximo");
+
+  // agrupo por dia pra marcar o calendário e listar embaixo
+  const porDia = new Map<string, MinhaMentoria[]>();
+  for (const item of mentorias) {
+    porDia.set(item.dia, [...(porDia.get(item.dia) ?? []), item]);
+  }
 
   const ano = mesAtual.getFullYear();
   const mes = mesAtual.getMonth();
@@ -49,21 +62,23 @@ export default function Calendario() {
     month: "long",
   });
 
+  const mentoriasDoDia = porDia.get(chaveDia(diaSelecionado)) ?? [];
+
   const hojeEstaSelecionado = mesmoDia(diaSelecionado, hoje);
   const hojeEstaNaTela =
     ano === hoje.getFullYear() && mes === hoje.getMonth();//Usado para mostrar o botão "Voltar para hoje.
 
-  function mudarMes(passo: number) {
+  const mudarMes = (passo: number) => {
     setDirecao(passo < 0 ? "anterior" : "proximo");
     setMesAtual(new Date(ano, mes + passo, 1));
-  }
+  };
 
-  function voltarParaHoje() {
+  const voltarParaHoje = () => {
     const inicioDoMesDeHoje = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
     setDirecao(inicioDoMesDeHoje < mesAtual ? "anterior" : "proximo");
     setMesAtual(inicioDoMesDeHoje);
     setDiaSelecionado(hoje);
-  }
+  };
 
   const animacaoDoMes =
     direcao === "proximo" ? "slide-in-from-right-4" : "slide-in-from-left-4";
@@ -100,7 +115,7 @@ export default function Calendario() {
 
       <div className="px-6 pt-5 pb-3">
         <div className="grid grid-cols-7 pb-2 text-center">
-          {DIAS_DA_SEMANA.map((nome, i) => (
+          {diasDaSemana.map((nome, i) => (
             <span
               key={nome}
               className={`text-[16px] font-medium ${
@@ -128,6 +143,12 @@ export default function Calendario() {
 
           {dias.map((dia) => {
             const ehSelecionado = mesmoDia(dia, diaSelecionado);
+            const quantas = porDia.get(chaveDia(dia))?.length ?? 0;
+            const extenso = dia.toLocaleDateString("pt-BR", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+            });
 
             return (
               <button
@@ -135,18 +156,23 @@ export default function Calendario() {
                 type="button"
                 onClick={() => setDiaSelecionado(dia)}
                 aria-pressed={ehSelecionado}
-                aria-label={dia.toLocaleDateString("pt-BR", {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                })}
-                className={`aspect-square rounded-[14px] text-[18px] tabular-nums transition duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0b1437] ${
+                aria-label={
+                  quantas > 0
+                    ? `${extenso}, ${quantas} ${quantas === 1 ? "mentoria" : "mentorias"}`
+                    : extenso
+                }
+                className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-[14px] text-[18px] tabular-nums transition duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0b1437] ${
                   ehSelecionado
                     ? "bg-[#c3d1ef] font-semibold text-[#0b1437] ring-1 ring-[#0b1437]/30"
                     : "text-[#2d2d2d] hover:bg-[#e8edf8] hover:text-[#0b1437af]"
                 }`}
               >
                 {dia.getDate()}
+                {/* bolinha nos dias que têm mentoria */}
+                <span
+                  aria-hidden="true"
+                  className={`size-1.5 rounded-full ${quantas > 0 ? "bg-[#1a56db]" : "bg-transparent"}`}
+                />
               </button>
             );
           })}
@@ -163,21 +189,87 @@ export default function Calendario() {
         </div>
       </div>
 
-      <footer className="mx-6 flex min-h-[68px] items-center justify-between gap-3 border-t border-[#eef1f6] py-3">
-        <p className="pl-2 text-[16px] font-medium text-[#0b1437] first-letter:uppercase">
-          {dataPorExtenso}
-        </p>
+      <footer className="mx-6 flex flex-col gap-3 border-t border-[#eef1f6] py-4">
+        <div className="flex min-h-[44px] items-center justify-between gap-3">
+          <p className="pl-2 text-[16px] font-medium text-[#0b1437] first-letter:uppercase">
+            {dataPorExtenso}
+          </p>
 
-        {!(hojeEstaSelecionado && hojeEstaNaTela) && (
-          <button
-            type="button"
-            onClick={voltarParaHoje}
-            className="rounded-full border border-[#c3d1ef] px-4 py-2 text-[14px] font-medium text-[#0b1437] transition hover:bg-[#e8edf8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1437]"
-          >
-            Voltar para hoje
-          </button>
+          {!(hojeEstaSelecionado && hojeEstaNaTela) && (
+            <button
+              type="button"
+              onClick={voltarParaHoje}
+              className="rounded-full border border-[#c3d1ef] px-4 py-2 text-[14px] font-medium text-[#0b1437] transition hover:bg-[#e8edf8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1437]"
+            >
+              Voltar para hoje
+            </button>
+          )}
+        </div>
+
+        {mentoriasDoDia.length === 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-dashed border-[#d9d9d9] px-4 py-3">
+            <p className="text-[15px] text-[#595959]">Nenhuma mentoria neste dia.</p>
+            <Link
+              href="/agendamento-mentor"
+              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0b1437] underline-offset-2 hover:underline"
+            >
+              <CalendarPlus className="size-4" aria-hidden />
+              Agendar mentoria
+            </Link>
+          </div>
+        ) : (
+          <ul className="flex flex-col gap-2" aria-label="Mentorias do dia">
+            {mentoriasDoDia.map((item) => (
+              <li
+                key={item.id}
+                className="flex flex-wrap items-center gap-3 rounded-[14px] border border-[#e6eaf2] px-4 py-3"
+              >
+                <span className="w-[104px] shrink-0 text-[15px] font-semibold text-[#0b1437] tabular-nums">
+                  {item.hora} – {item.fim}
+                </span>
+
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <p className="truncate text-[15px] font-medium text-[#2d2d2d]">{item.servicoNome}</p>
+                  <Link
+                    href={`/agendamento-mentor/${item.mentorId}`}
+                    className="flex w-fit items-center gap-1.5 text-[14px] text-[#595959] hover:text-[#0b1437]"
+                  >
+                    {item.fotoUrl && (
+                      <Image
+                        src={item.fotoUrl}
+                        alt=""
+                        width={20}
+                        height={20}
+                        className="size-5 rounded-full object-cover"
+                      />
+                    )}
+                    com {item.mentorNome}
+                  </Link>
+                </div>
+
+                {item.encerrada ? (
+                  <span className="text-[13px] font-medium text-[#8a8a8a]">Encerrada</span>
+                ) : (
+                  item.link && (
+                    <a
+                      href={item.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#0b1437] px-3 py-2 text-[14px] font-semibold text-white transition hover:bg-[#0b1437]/90"
+                    >
+                      <Video className="size-4" aria-hidden />
+                      Entrar na chamada
+                      <span className="sr-only">(abre em outra aba)</span>
+                    </a>
+                  )
+                )}
+              </li>
+            ))}
+          </ul>
         )}
       </footer>
     </section>
   );
-}
+};
+
+export default Calendario;
