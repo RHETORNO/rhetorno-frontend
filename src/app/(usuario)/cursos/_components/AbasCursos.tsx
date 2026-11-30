@@ -7,7 +7,7 @@ export default function AbasCursos({ filtros }: { filtros: Filtros }) {
   return (
     <nav
       aria-label="Seções da trilha de cursos"
-      className="flex gap-6 border-b border-[#e5e5e5]"
+      className="flex gap-6 border-b border-[#e5e5e5] dark:border-border"
     >
       {ABAS.map((aba) => {
         const ativa = filtros.aba === aba.valor;
@@ -21,8 +21,8 @@ export default function AbasCursos({ filtros }: { filtros: Filtros }) {
             className={cn(
               "-mb-px border-b-2 pb-3 text-sm font-medium transition-colors",
               ativa
-                ? "border-[#1a56db] text-[#1a56db]"
-                : "border-transparent text-[#595959] hover:text-[#2d2d2d]",
+                ? "border-[#1a56db] dark:border-blue-400 text-[#1a56db] dark:text-blue-300"
+                : "border-transparent text-[#595959] dark:text-muted-foreground hover:text-[#2d2d2d] dark:hover:text-foreground",
             )}
           >
             {aba.titulo}

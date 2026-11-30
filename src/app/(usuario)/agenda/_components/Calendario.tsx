@@ -84,7 +84,7 @@ const Calendario = ({ hoje: hojeTexto, mentorias }: Props) => {
     direcao === "proximo" ? "slide-in-from-right-4" : "slide-in-from-left-4";
 
   return (
-    <section className="w-full max-w-[95%] overflow-hidden rounded-[20px] border border-[#e6eaf2] bg-white shadow-[0_18px_40px_-24px_rgba(11,20,55,0.35)]">
+    <section className="w-full max-w-[95%] overflow-hidden rounded-[20px] border border-[#e6eaf2] dark:border-border bg-white dark:bg-card shadow-[0_18px_40px_-24px_rgba(11,20,55,0.35)]">
       <header className="flex items-center justify-between bg-[#0b1437] px-8 pt-7 pb-6">
         <h2 className="flex items-baseline gap-2 text-white" aria-live="polite">
           <span className="text-[32px] font-semibold tracking-tight first-letter:uppercase">
@@ -119,7 +119,7 @@ const Calendario = ({ hoje: hojeTexto, mentorias }: Props) => {
             <span
               key={nome}
               className={`text-[16px] font-medium ${
-                i === 0 || i === 6 ? "text-[#9aa3b2]" : "text-[#595959]"
+                i === 0 || i === 6 ? "text-[#9aa3b2] dark:text-muted-foreground" : "text-[#595959] dark:text-muted-foreground"
               }`}
             >
               {nome}
@@ -135,7 +135,7 @@ const Calendario = ({ hoje: hojeTexto, mentorias }: Props) => {
             <span
               key={`anterior-${numero}`}
               aria-hidden="true"
-              className="flex aspect-square items-center justify-center text-[18px] text-[#c9cfd9] tabular-nums"
+              className="flex aspect-square items-center justify-center text-[18px] text-[#c9cfd9] dark:text-muted-foreground/40 tabular-nums"
             >
               {numero}
             </span>
@@ -161,17 +161,17 @@ const Calendario = ({ hoje: hojeTexto, mentorias }: Props) => {
                     ? `${extenso}, ${quantas} ${quantas === 1 ? "mentoria" : "mentorias"}`
                     : extenso
                 }
-                className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-[14px] text-[18px] tabular-nums transition duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0b1437] ${
+                className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-[14px] text-[18px] tabular-nums transition duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0b1437] dark:focus-visible:outline-blue-300 ${
                   ehSelecionado
-                    ? "bg-[#c3d1ef] font-semibold text-[#0b1437] ring-1 ring-[#0b1437]/30"
-                    : "text-[#2d2d2d] hover:bg-[#e8edf8] hover:text-[#0b1437af]"
+                    ? "bg-[#c3d1ef] dark:bg-blue-500/25 font-semibold text-[#0b1437] dark:text-blue-200 ring-1 ring-[#0b1437]/30 dark:ring-blue-300/40"
+                    : "text-[#2d2d2d] dark:text-foreground hover:bg-[#e8edf8] dark:hover:bg-blue-500/15 hover:text-[#0b1437af] dark:hover:text-blue-100"
                 }`}
               >
                 {dia.getDate()}
                 {/* bolinha nos dias que têm mentoria */}
                 <span
                   aria-hidden="true"
-                  className={`size-1.5 rounded-full ${quantas > 0 ? "bg-[#1a56db]" : "bg-transparent"}`}
+                  className={`size-1.5 rounded-full ${quantas > 0 ? "bg-[#1a56db] dark:bg-blue-500" : "bg-transparent"}`}
                 />
               </button>
             );
@@ -181,7 +181,7 @@ const Calendario = ({ hoje: hojeTexto, mentorias }: Props) => {
             <span
               key={`proximo-${numero}`}
               aria-hidden="true"
-              className="flex aspect-square items-center justify-center text-[18px] text-[#c9cfd9] tabular-nums"
+              className="flex aspect-square items-center justify-center text-[18px] text-[#c9cfd9] dark:text-muted-foreground/40 tabular-nums"
             >
               {numero}
             </span>
@@ -189,9 +189,9 @@ const Calendario = ({ hoje: hojeTexto, mentorias }: Props) => {
         </div>
       </div>
 
-      <footer className="mx-6 flex flex-col gap-3 border-t border-[#eef1f6] py-4">
+      <footer className="mx-6 flex flex-col gap-3 border-t border-[#eef1f6] dark:border-border py-4">
         <div className="flex min-h-[44px] items-center justify-between gap-3">
-          <p className="pl-2 text-[16px] font-medium text-[#0b1437] first-letter:uppercase">
+          <p className="pl-2 text-[16px] font-medium text-[#0b1437] dark:text-blue-200 first-letter:uppercase">
             {dataPorExtenso}
           </p>
 
@@ -199,7 +199,7 @@ const Calendario = ({ hoje: hojeTexto, mentorias }: Props) => {
             <button
               type="button"
               onClick={voltarParaHoje}
-              className="rounded-full border border-[#c3d1ef] px-4 py-2 text-[14px] font-medium text-[#0b1437] transition hover:bg-[#e8edf8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1437]"
+              className="rounded-full border border-[#c3d1ef] dark:border-blue-300/30 px-4 py-2 text-[14px] font-medium text-[#0b1437] dark:text-blue-200 transition hover:bg-[#e8edf8] dark:hover:bg-blue-500/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1437] dark:focus-visible:outline-blue-300"
             >
               Voltar para hoje
             </button>
@@ -207,11 +207,11 @@ const Calendario = ({ hoje: hojeTexto, mentorias }: Props) => {
         </div>
 
         {mentoriasDoDia.length === 0 ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-dashed border-[#d9d9d9] px-4 py-3">
-            <p className="text-[15px] text-[#595959]">Nenhuma mentoria neste dia.</p>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-dashed border-[#d9d9d9] dark:border-border px-4 py-3">
+            <p className="text-[15px] text-[#595959] dark:text-muted-foreground">Nenhuma mentoria neste dia.</p>
             <Link
               href="/agendamento-mentor"
-              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0b1437] underline-offset-2 hover:underline"
+              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0b1437] dark:text-blue-200 underline-offset-2 hover:underline"
             >
               <CalendarPlus className="size-4" aria-hidden />
               Agendar mentoria
@@ -222,17 +222,17 @@ const Calendario = ({ hoje: hojeTexto, mentorias }: Props) => {
             {mentoriasDoDia.map((item) => (
               <li
                 key={item.id}
-                className="flex flex-wrap items-center gap-3 rounded-[14px] border border-[#e6eaf2] px-4 py-3"
+                className="flex flex-wrap items-center gap-3 rounded-[14px] border border-[#e6eaf2] dark:border-border px-4 py-3"
               >
-                <span className="w-[104px] shrink-0 text-[15px] font-semibold text-[#0b1437] tabular-nums">
+                <span className="w-[104px] shrink-0 text-[15px] font-semibold text-[#0b1437] dark:text-blue-200 tabular-nums">
                   {item.hora} – {item.fim}
                 </span>
 
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <p className="truncate text-[15px] font-medium text-[#2d2d2d]">{item.servicoNome}</p>
+                  <p className="truncate text-[15px] font-medium text-[#2d2d2d] dark:text-foreground">{item.servicoNome}</p>
                   <Link
                     href={`/agendamento-mentor/${item.mentorId}`}
-                    className="flex w-fit items-center gap-1.5 text-[14px] text-[#595959] hover:text-[#0b1437]"
+                    className="flex w-fit items-center gap-1.5 text-[14px] text-[#595959] dark:text-muted-foreground hover:text-[#0b1437] dark:hover:text-blue-100"
                   >
                     {item.fotoUrl && (
                       <Image
@@ -248,14 +248,14 @@ const Calendario = ({ hoje: hojeTexto, mentorias }: Props) => {
                 </div>
 
                 {item.encerrada ? (
-                  <span className="text-[13px] font-medium text-[#8a8a8a]">Encerrada</span>
+                  <span className="text-[13px] font-medium text-[#8a8a8a] dark:text-muted-foreground">Encerrada</span>
                 ) : (
                   item.link && (
                     <a
                       href={item.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#0b1437] px-3 py-2 text-[14px] font-semibold text-white transition hover:bg-[#0b1437]/90"
+                      className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#0b1437] dark:bg-blue-500 px-3 py-2 text-[14px] font-semibold text-white transition hover:bg-[#0b1437]/90 dark:hover:bg-blue-400"
                     >
                       <Video className="size-4" aria-hidden />
                       Entrar na chamada

@@ -12,7 +12,7 @@ const FORMATO_ID =
 
 export default function PaginaCurso({ params }: PageProps<"/cursos/[id]">) {
   return (
-    <Suspense fallback={<p className="text-sm text-[#595959]">Carregando curso...</p>}>
+    <Suspense fallback={<p className="text-sm text-[#595959] dark:text-muted-foreground">Carregando curso...</p>}>
       {params.then(({ id }) => (
         <CarregarCurso id={id} />
       ))}

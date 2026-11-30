@@ -58,7 +58,7 @@ export default function SeletorData({ valor, hoje, classeCampo, aoMudar }: Props
     : "Qualquer dia";
 
   return (
-    <div ref={caixaRef} className="relative flex flex-col gap-1.5 text-xs font-medium text-[#595959]">
+    <div ref={caixaRef} className="relative flex flex-col gap-1.5 text-xs font-medium text-[#595959] dark:text-muted-foreground">
       <span id={`${idPainel}-titulo`}>Dia em que você está livre</span>
 
       <button
@@ -71,12 +71,12 @@ export default function SeletorData({ valor, hoje, classeCampo, aoMudar }: Props
         aria-labelledby={`${idPainel}-titulo ${idPainel}-valor`}
         className={`${classeCampo} flex items-center gap-2 pr-9 text-left`}
       >
-        <CalendarDays className="size-4 shrink-0 text-[#8a8a8a]" aria-hidden />
-        <span id={`${idPainel}-valor`} className={`truncate ${escolhido ? "" : "text-[#8a8a8a]"}`}>
+        <CalendarDays className="size-4 shrink-0 text-[#8a8a8a] dark:text-muted-foreground" aria-hidden />
+        <span id={`${idPainel}-valor`} className={`truncate ${escolhido ? "" : "text-[#8a8a8a] dark:text-muted-foreground"}`}>
           {texto}
         </span>
         <ChevronDown
-          className={`pointer-events-none absolute right-3 bottom-3.5 size-4 text-[#8a8a8a] transition ${aberto ? "rotate-180" : ""}`}
+          className={`pointer-events-none absolute right-3 bottom-3.5 size-4 text-[#8a8a8a] dark:text-muted-foreground transition ${aberto ? "rotate-180" : ""}`}
           aria-hidden
         />
       </button>
@@ -86,7 +86,7 @@ export default function SeletorData({ valor, hoje, classeCampo, aoMudar }: Props
           id={idPainel}
           role="dialog"
           aria-label="Escolher dia"
-          className="absolute top-full right-0 z-30 mt-2 w-75 max-w-[calc(100vw-2rem)] rounded-[16px] border border-[#d9d9d9] bg-white p-4 font-normal shadow-[0_16px_40px_-12px_rgba(15,27,61,0.3)]"
+          className="absolute top-full right-0 z-30 mt-2 w-75 max-w-[calc(100vw-2rem)] rounded-[16px] border border-[#d9d9d9] dark:border-border bg-white dark:bg-card p-4 font-normal shadow-[0_16px_40px_-12px_rgba(15,27,61,0.3)]"
         >
           <CalendarioMes
             meses={meses}
@@ -105,7 +105,7 @@ export default function SeletorData({ valor, hoje, classeCampo, aoMudar }: Props
                 setAberto(false);
                 aoMudar("");
               }}
-              className="mt-3 w-full rounded-lg py-2 text-sm font-medium text-[#0f1b3d] transition hover:bg-[#f1f3f7]"
+              className="mt-3 w-full rounded-lg py-2 text-sm font-medium text-[#0f1b3d] dark:text-blue-200 transition hover:bg-[#f1f3f7] dark:hover:bg-muted"
             >
               Qualquer dia
             </button>

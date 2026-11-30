@@ -14,22 +14,22 @@ export default function DetalheVaga({ vaga, filtros }: Props) {
   const etiquetas = [vaga.modalidade, vaga.regime, vaga.jornada].filter(Boolean);
 
   return (
-    <article className="flex flex-col gap-5 rounded-[16px] border border-[#d9d9d9] bg-white p-6 shadow-[0px_2px_6px_rgba(0,0,0,0.06)]  lg:overflow-y-auto">
+    <article className="flex flex-col gap-5 rounded-[16px] border border-[#d9d9d9] dark:border-border bg-white dark:bg-card p-6 shadow-[0px_2px_6px_rgba(0,0,0,0.06)]  lg:overflow-y-auto">
       <Link
         href={hrefVagas(filtros)}
-        className="inline-flex items-center gap-1 text-sm font-medium text-[#1a56db] lg:hidden"
+        className="inline-flex items-center gap-1 text-sm font-medium text-[#1a56db] dark:text-blue-300 lg:hidden"
       >
         <ArrowLeft className="size-4" aria-hidden /> Voltar para a lista
       </Link>
 
       <header className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-[22px] font-semibold text-[#0f1b3d]">{vaga.titulo}</h2>
+          <h2 className="text-[22px] font-semibold text-[#0f1b3d] dark:text-blue-200">{vaga.titulo}</h2>
           {vaga.compatibilidade !== null && (
             <SeloCompatibilidade valor={vaga.compatibilidade} />
           )}
         </div>
-        <ul className="flex flex-col gap-1.5 text-sm text-[#454545]">
+        <ul className="flex flex-col gap-1.5 text-sm text-[#454545] dark:text-foreground">
           <li className="flex items-center gap-2">
             <Building2 className="size-4" aria-hidden />
             {vaga.empresas?.site_empresa_url ? (
@@ -37,7 +37,7 @@ export default function DetalheVaga({ vaga, filtros }: Props) {
                 href={vaga.empresas.site_empresa_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#1a56db] hover:underline"
+                className="text-[#1a56db] dark:text-blue-300 hover:underline"
               >
                 {vaga.empresas.nome}
               </a>
@@ -58,14 +58,14 @@ export default function DetalheVaga({ vaga, filtros }: Props) {
           {etiquetas.map((etiqueta) => (
             <span
               key={etiqueta}
-              className="rounded-[8px] bg-[#f1f3f7] px-2.5 py-1 text-xs font-medium text-[#454545]"
+              className="rounded-[8px] bg-[#f1f3f7] dark:bg-muted px-2.5 py-1 text-xs font-medium text-[#454545] dark:text-foreground"
             >
               {rotulo(etiqueta)}
             </span>
           ))}
         </div>
 
-        <p className="text-xs text-[#595959]">{tempoPublicada(vaga.publicada_em)}</p>
+        <p className="text-xs text-[#595959] dark:text-muted-foreground">{tempoPublicada(vaga.publicada_em)}</p>
       </header>
 
       <div className="flex flex-wrap items-start gap-3">
@@ -81,7 +81,7 @@ export default function DetalheVaga({ vaga, filtros }: Props) {
         />
       </div>
 
-      <hr className="border-[#e5e5e5]" />
+      <hr className="border-[#e5e5e5] dark:border-border" />
 
       <Secao titulo="Descrição da vaga" texto={vaga.descricao} />
       <Secao titulo="Requisitos" texto={vaga.requisitos} />
@@ -93,8 +93,8 @@ export default function DetalheVaga({ vaga, filtros }: Props) {
 function Secao({ titulo, texto }: { titulo: string; texto: string }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-base font-semibold text-black">{titulo}</h3>
-      <p className="text-sm leading-relaxed whitespace-pre-line text-[#454545]">{texto}</p>
+      <h3 className="text-base font-semibold text-black dark:text-foreground">{titulo}</h3>
+      <p className="text-sm leading-relaxed whitespace-pre-line text-[#454545] dark:text-foreground">{texto}</p>
     </section>
   );
 }

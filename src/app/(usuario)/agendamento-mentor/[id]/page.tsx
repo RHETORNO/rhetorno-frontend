@@ -11,7 +11,7 @@ const CarregarMentor = async ({ id }: { id: string }) => {
 
 const PaginaMentor = ({ params }: PageProps<"/agendamento-mentor/[id]">) => {
   return (
-    <Suspense fallback={<p className="text-sm text-[#595959]">Carregando mentor...</p>}>
+    <Suspense fallback={<p className="text-sm text-[#595959] dark:text-muted-foreground">Carregando mentor...</p>}>
       {params.then(({ id }) => (
         <CarregarMentor id={id} />
       ))}
