@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChevronDown, LoaderCircle, X } from "lucide-react";
 import type { Filtros } from "../_lib/filtros";
 import { servicosDaFormacao, temFiltro } from "../_lib/filtros";
-import { TURNOS } from "../_lib/horarios";
+import { Turnos } from "../_lib/horarios";
 import type { Formacao } from "../_lib/tipos";
 import { NOMES_FORMACAO, NOMES_TURNO } from "../_lib/tipos";
 import SeletorData from "./SeletorData";
@@ -94,7 +94,7 @@ export default function FiltrosMentores({ filtros, hoje }: { filtros: Filtros; h
 
         <Seletor titulo="Turno" valor={filtros.turno} aoMudar={(valor) => atualizar({ turno: valor })}>
           <option value="">Qualquer turno</option>
-          {TURNOS.map((turno) => (
+          {Turnos.map((turno) => (
             <option key={turno.id} value={turno.id}>
               {NOMES_TURNO[turno.id]} ({turno.faixa})
             </option>

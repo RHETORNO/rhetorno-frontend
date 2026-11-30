@@ -1,123 +1,135 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { CalendarCheck, Check, ChevronDown, Clock, Copy, ExternalLink, Link2 } from "lucide-react";
-import { salvarAgendamento, useAgendamentos } from "../_lib/agendamentosLocais";
+import { agendarMentoria } from "../actions";
 import type { Horario } from "../_lib/horarios";
-import {
-  TURNOS,
-  chaveDia,
-  dentroDoPeriodo,
-  gerarLinkMentoria,
-  horariosDoDia,
-  inicioDoDia,
-  mesesAgendaveis,
-  somarMinutos,
-} from "../_lib/horarios";
-import type { Mentor, Servico, Turno } from "../_lib/tipos";
+import { Turnos, chaveDia, dentroDoPeriodo, horariosDoDia, inicioDoDia, mesesAgendaveis } from "../_lib/horarios";
+import type { Mentor, MinhaMentoria, Servico, Turno } from "../_lib/tipos";
 import { NOMES_TURNO } from "../_lib/tipos";
 import { formatarDuracao, formatarPreco } from "../_lib/utils";
 import CalendarioMes from "./CalendarioMes";
 
-const NOMES_DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+const nomesDias = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 
 type Situacao = "livre" | "reservado" | "seu" | "conflito";
 
-function emMinutos(hora: string) {
+// guardo uma "foto" do que foi confirmado, porque depois do refresh os horários mudam
+type Confirmacao = {
+  dataPorExtenso: string;
+  hora: string;
+  fim: string;
+  servicoNome: string;
+  link: string;
+};
+
+const emMinutos = (hora: string) => {
   const [h, m] = hora.split(":").map(Number);
   return h * 60 + m;
-}
+};
 
-type Props = { mentor: Mentor; servicos: Servico[] };
+type Props = { mentor: Mentor; servicos: Servico[]; minhas: MinhaMentoria[] };
 
-export default function AgendarMentoria({ mentor, servicos }: Props) {
+const AgendarMentoria = ({ mentor, servicos, minhas }: Props) => {
   const [agora] = useState(() => new Date());
   const hoje = inicioDoDia(agora);
   const meses = mesesAgendaveis(hoje);
-
-  const agendamentos = useAgendamentos();
 
   const [mes, setMes] = useState(meses[0]);
   const [servicoId, setServicoId] = useState("");
   const [dia, setDia] = useState<Date | null>(null);
   const [turno, setTurno] = useState<Turno | null>(null);
-  const [hora, setHora] = useState<string | null>(null);
-  const [confirmado, setConfirmado] = useState(false);
+  const [horarioId, setHorarioId] = useState<number | null>(null);
+  const [confirmacao, setConfirmacao] = useState<Confirmacao | null>(null);
+  const [erro, setErro] = useState("");
+  const [agendando, iniciarAgendamento] = useTransition();
   const [linkVisivel, setLinkVisivel] = useState(false);
   const [copiado, setCopiado] = useState(false);
 
-  function situacao(data: Date, horario: Horario): Situacao {
+  const situacao = (data: Date, horario: Horario): Situacao => {
+    if (minhas.some((item) => item.idHorario === horario.id)) return "seu";
     if (horario.ocupado) return "reservado";
 
     const chave = chaveDia(data);
     const inicio = emMinutos(horario.hora);
-    const fim = inicio + mentor.duracaoMinutos;
+    const fim = emMinutos(horario.fim);
 
-    for (const item of agendamentos) {
+    for (const item of minhas) {
       if (item.dia !== chave) continue;
-      if (item.mentorId === mentor.id && item.hora === horario.hora) return "seu";
       if (inicio < emMinutos(item.fim) && fim > emMinutos(item.hora)) return "conflito";
     }
     return "livre";
-  }
+  };
 
-  function temVaga(data: Date) {
+  const temVaga = (data: Date) => {
     if (!dentroDoPeriodo(data, hoje)) return false;
     return horariosDoDia(mentor, data, agora).some((item) => situacao(data, item) === "livre");
-  }
+  };
 
   const horariosDia = dia ? horariosDoDia(mentor, dia, agora) : [];
-  const turnosDoMentor = TURNOS.filter((item) => mentor.agenda.turnos.includes(item.id));
+  const turnosDoMentor = Turnos.filter((item) => mentor.agenda.turnos.includes(item.id));
   const horariosTurno = horariosDia.filter((item) => item.turno === turno);
 
-  function escolherDia(data: Date) {
+  const escolherDia = (data: Date) => {
     setDia(data);
-    setHora(null);
+    setHorarioId(null);
+    setErro("");
     const livre = horariosDoDia(mentor, data, agora).find((item) => situacao(data, item) === "livre");
     setTurno(livre ? livre.turno : null);
-  }
+  };
 
   const servicoEscolhido = servicos.find((item) => String(item.id) === servicoId);
-  const podeConfirmar = Boolean(servicoEscolhido && dia && hora);
+  const horarioEscolhido = horariosDia.find((item) => item.id === horarioId);
+  const pronto = Boolean(servicoEscolhido && dia && horarioEscolhido);
 
   const dataPorExtenso = dia?.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
-  const fim = hora ? somarMinutos(hora, mentor.duracaoMinutos) : "";
-  const link = dia && hora ? gerarLinkMentoria(mentor, dia, hora) : "";
 
-  function confirmar() {
-    if (!dia || !hora || !servicoEscolhido) return;
-    salvarAgendamento({
-      mentorId: mentor.id,
-      mentorNome: mentor.nome,
-      fotoUrl: mentor.fotoUrl,
-      servicoNome: servicoEscolhido.nome,
-      dia: chaveDia(dia),
-      hora,
-      fim,
-      link,
+  const confirmar = () => {
+    if (!horarioEscolhido || !servicoEscolhido || !dataPorExtenso) return;
+    const horario = horarioEscolhido;
+    const servico = servicoEscolhido;
+    const extenso = dataPorExtenso;
+
+    setErro("");
+    iniciarAgendamento(async () => {
+      const resultado = await agendarMentoria(horario.id, servico.id);
+
+      if ("erro" in resultado) {
+        setErro(resultado.erro);
+        setHorarioId(null);
+        return;
+      }
+
+      setConfirmacao({
+        dataPorExtenso: extenso,
+        hora: horario.hora,
+        fim: horario.fim,
+        servicoNome: servico.nome,
+        link: resultado.link,
+      });
     });
-    setConfirmado(true);
-  }
+  };
 
-  async function copiarLink() {
+  const copiarLink = async () => {
+    if (!confirmacao) return;
     try {
-      await navigator.clipboard.writeText(link);
+      await navigator.clipboard.writeText(confirmacao.link);
       setCopiado(true);
       setTimeout(() => setCopiado(false), 2000);
     } catch {
       // sem permissão para copiar
     }
-  }
+  };
 
-  function agendarOutro() {
-    setConfirmado(false);
+  const agendarOutro = () => {
+    setConfirmacao(null);
     setLinkVisivel(false);
     setDia(null);
     setTurno(null);
-    setHora(null);
-  }
+    setHorarioId(null);
+  };
 
-  if (confirmado && dia && hora && servicoEscolhido) {
+  if (confirmacao) {
     return (
       <section
         aria-live="polite"
@@ -134,17 +146,19 @@ export default function AgendarMentoria({ mentor, servicos }: Props) {
         <dl className="flex flex-col gap-3 rounded-[12px] bg-[#f1f3f7] p-4 text-sm">
           <div className="flex justify-between gap-3">
             <dt className="text-[#595959]">Dia</dt>
-            <dd className="text-right font-semibold text-[#2d2d2d] first-letter:uppercase">{dataPorExtenso}</dd>
+            <dd className="text-right font-semibold text-[#2d2d2d] first-letter:uppercase">
+              {confirmacao.dataPorExtenso}
+            </dd>
           </div>
           <div className="flex justify-between gap-3">
             <dt className="text-[#595959]">Horário</dt>
             <dd className="font-semibold text-[#2d2d2d]">
-              {hora} às {fim}
+              {confirmacao.hora} às {confirmacao.fim}
             </dd>
           </div>
           <div className="flex justify-between gap-3">
             <dt className="text-[#595959]">Mentoria</dt>
-            <dd className="text-right font-semibold text-[#2d2d2d]">{servicoEscolhido.nome}</dd>
+            <dd className="text-right font-semibold text-[#2d2d2d]">{confirmacao.servicoNome}</dd>
           </div>
         </dl>
 
@@ -152,12 +166,12 @@ export default function AgendarMentoria({ mentor, servicos }: Props) {
           <div className="flex flex-col gap-2 rounded-[12px] border border-[#d9d9d9] p-4">
             <p className="text-sm font-semibold text-[#0f1b3d]">Seu link de mentoria</p>
             <a
-              href={link}
+              href={confirmacao.link}
               target="_blank"
               rel="noopener noreferrer"
               className="text-sm break-all text-[#0f1b3d] underline underline-offset-2"
             >
-              {link}
+              {confirmacao.link}
               <span className="sr-only">(abre em outra aba)</span>
             </a>
             <div className="flex gap-2 pt-1">
@@ -170,7 +184,7 @@ export default function AgendarMentoria({ mentor, servicos }: Props) {
                 {copiado ? "Copiado!" : "Copiar link"}
               </button>
               <a
-                href={link}
+                href={confirmacao.link}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] border border-[#0f1b3d] bg-white px-3 text-sm font-semibold text-[#0f1b3d] transition hover:bg-gray-200/90"
@@ -243,7 +257,7 @@ export default function AgendarMentoria({ mentor, servicos }: Props) {
       <div className="flex flex-col gap-2">
         <Passo numero={2} titulo="Dia" />
         <p className="text-xs text-[#8a8a8a]">
-          Atende {mentor.agenda.diasSemana.map((numero) => NOMES_DIAS[numero]).join(", ")}
+          Atende {mentor.agenda.diasSemana.map((numero) => nomesDias[numero]).join(", ")}
         </p>
         <div className="rounded-[12px] border border-[#e5e5e5] p-3">
           <CalendarioMes
@@ -273,7 +287,7 @@ export default function AgendarMentoria({ mentor, servicos }: Props) {
                   disabled={!temLivre}
                   onClick={() => {
                     setTurno(item.id);
-                    setHora(null);
+                    setHorarioId(null);
                   }}
                   aria-pressed={ativo}
                   className={`flex flex-1 flex-col items-center rounded-lg px-2 py-1.5 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${
@@ -290,13 +304,13 @@ export default function AgendarMentoria({ mentor, servicos }: Props) {
           <div className="grid grid-cols-2 gap-2">
             {horariosTurno.map((item) => {
               const estado = situacao(dia, item);
-              const escolhido = hora === item.hora;
+              const escolhido = horarioId === item.id;
               return (
                 <button
-                  key={item.hora}
+                  key={item.id}
                   type="button"
                   disabled={estado !== "livre"}
-                  onClick={() => setHora(item.hora)}
+                  onClick={() => setHorarioId(item.id)}
                   aria-pressed={escolhido}
                   className={`flex flex-col items-center rounded-[10px] border px-3 py-2 text-sm tabular-nums transition ${
                     escolhido
@@ -322,22 +336,29 @@ export default function AgendarMentoria({ mentor, servicos }: Props) {
       )}
 
       <div className="flex flex-col gap-3 border-t border-[#e5e5e5] pt-4">
-        {dia && hora && (
+        {dia && horarioEscolhido && (
           <p className="text-sm text-[#595959]">
-            <span className="font-semibold text-[#2d2d2d] first-letter:uppercase">{dataPorExtenso}</span>, das {hora} às{" "}
-            {fim}
+            <span className="font-semibold text-[#2d2d2d] first-letter:uppercase">{dataPorExtenso}</span>, das{" "}
+            {horarioEscolhido.hora} às {horarioEscolhido.fim}
           </p>
         )}
+
+        {erro && (
+          <p role="alert" className="text-center text-sm font-medium text-[#c62828]">
+            {erro}
+          </p>
+        )}
+
         <button
           type="button"
-          disabled={!podeConfirmar}
+          disabled={!pronto || agendando}
           onClick={confirmar}
           className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[#0f1b3d] px-4 text-sm font-semibold text-white transition duration-200 hover:bg-[#1c2d5c] hover:shadow-[0_4px_12px_-2px_rgba(15,27,61,0.25)] active:scale-95 disabled:cursor-not-allowed disabled:bg-[#e5e5e5] disabled:text-[#8a8a8a] disabled:hover:shadow-none disabled:hover:bg-[#e5e5e5] disabled:active:scale-100"
         >
           <CalendarCheck className="size-4" aria-hidden />
-          Confirmar agendamento
+          {agendando ? "Agendando..." : "Confirmar agendamento"}
         </button>
-        {!podeConfirmar && (
+        {!pronto && (
           <p className="text-center text-xs text-[#8a8a8a]">
             {!servicoEscolhido ? "Escolha o tipo de mentoria" : !dia ? "Escolha um dia" : "Escolha um horário"} para continuar
           </p>
@@ -345,9 +366,9 @@ export default function AgendarMentoria({ mentor, servicos }: Props) {
       </div>
     </section>
   );
-}
+};
 
-function Passo({ numero, titulo }: { numero: number; titulo: string }) {
+const Passo = ({ numero, titulo }: { numero: number; titulo: string }) => {
   return (
     <span className="flex items-center gap-2 text-sm font-semibold text-[#2d2d2d]">
       <span className="flex size-5 items-center justify-center rounded-full bg-[#0f1b3d] text-[11px] text-white">
@@ -356,4 +377,6 @@ function Passo({ numero, titulo }: { numero: number; titulo: string }) {
       {titulo}
     </span>
   );
-}
+};
+
+export default AgendarMentoria;

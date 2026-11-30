@@ -38,6 +38,17 @@ export type Experiencia ={
     cargo: string
 };
 
+//para os hrarios chgarem convertidos pro fuso de sp,
+
+export type HorarioMentor = {
+  id: number;
+  dia: string;
+  hora: string;
+  fim: string;
+  turno: Turno;
+  livre: boolean;
+}
+
 export type Mentor ={
     id: string,
     nome: string,
@@ -54,5 +65,19 @@ export type Mentor ={
     duracaoMinutos: number;
     atendeLibras: boolean;
     avaliacao: number;
-    agenda: Agenda;
+  agenda: Agenda;
+  horarios: HorarioMentor[];
     };
+
+export type MinhaMentoria = {
+  id: number;
+  idHorario: number;
+  mentorId: string;
+  mentorNome: string;
+  fotoUrl: string;
+  servicoNome: string;
+  dia: string;
+  hora: string;
+  fim: string;
+  link: string;
+};

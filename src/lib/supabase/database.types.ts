@@ -596,6 +596,11 @@ export type Database = {
       }
       mentor: {
         Row: {
+          abordagem: string | null
+          avaliacao: number | null
+          duracao_minutos: number
+          formacao_principal: string | null
+          servicos: number[]
           atende_libras: boolean
           atividades: string | null
           bio: string | null
@@ -611,6 +616,11 @@ export type Database = {
           valor_sessao: number | null
         }
         Insert: {
+          abordagem?: string | null
+          avaliacao?: number | null
+          duracao_minutos?: number
+          formacao_principal?: string | null
+          servicos?: number[]
           atende_libras?: boolean
           atividades?: string | null
           bio?: string | null
@@ -626,6 +636,11 @@ export type Database = {
           valor_sessao?: number | null
         }
         Update: {
+          abordagem?: string | null
+          avaliacao?: number | null
+          duracao_minutos?: number
+          formacao_principal?: string | null
+          servicos?: number[]
           atende_libras?: boolean
           atividades?: string | null
           bio?: string | null
@@ -1118,6 +1133,28 @@ export type Database = {
         }
         Relationships: []
       }
+      mentor_vitrine: {
+        Row: {
+          abordagem: string | null
+          atende_libras: boolean | null
+          avaliacao: number | null
+          bio: string | null
+          cargo_atual: string | null
+          duracao_minutos: number | null
+          experiencias: string | null
+          formacao_principal: string | null
+          formacoes: string | null
+          foto_url: string | null
+          id: string | null
+          idiomas: string | null
+          linkedin_url: string | null
+          nome: string | null
+          servicos: number[] | null
+          valor_sessao: number | null
+          
+        }
+        Relationships: []
+      }
       perfil_publico: {
         Row: {
           bio: string | null
@@ -1143,7 +1180,23 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      agendar_mentoria: {
+        Args: {
+          p_idhorario: number;
+          p_servico: number;
+          p_tipo: string
+        }
+        Returns: {
+          id: number;
+          link_chamada: string
+          } []
+      }
+      cancelar_mentoria: {
+        Args: {
+          p_id: number
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       categoria_feedback: "foi_bem" | "melhorar" | "proximo_passo"
