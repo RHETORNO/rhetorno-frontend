@@ -80,4 +80,5 @@ export type MinhaMentoria = {
   hora: string;
   fim: string;
   link: string;
+  encerrada: boolean;
 };

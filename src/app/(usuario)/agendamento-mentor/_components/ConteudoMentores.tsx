@@ -1,7 +1,7 @@
 import { connection } from "next/server";
-import { buscarMentores, buscarMinhasMentorias } from "../_lib/buscarMentores";
+import { buscarMentores, buscarMinhasMentorias, diaDeHoje } from "../_lib/buscarMentores";
 import { filtrarMentores, lerFiltros } from "../_lib/filtros";
-import { chaveDia } from "../_lib/horarios";
+import { chaveDia, lerData } from "../_lib/horarios";
 import CardMentor from "./CardMentor";
 import FiltrosMentores from "./FiltrosMentores";
 import MinhasMentorias from "./MinhasMentorias";
@@ -13,7 +13,7 @@ type Props = {
 
 const ConteudoMentores = async ({ searchParams }: Props) => {
   await connection();
-  const hoje = new Date();
+  const hoje = lerData(diaDeHoje()) ?? new Date();
   const filtros = lerFiltros(await searchParams, hoje);
 
   const [todos, minhas] = await Promise.all([buscarMentores(), buscarMinhasMentorias()]);

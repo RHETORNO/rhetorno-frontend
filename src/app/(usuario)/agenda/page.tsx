@@ -1,7 +1,14 @@
 import { Suspense } from "react";
+import { buscarMinhasMentorias, diaDeHoje } from "../agendamento-mentor/_lib/buscarMentores";
 import Calendario from "./_components/Calendario";
 
-export default function Agenda() {
+// busco no servidor e mando o "hoje" pronto, assim servidor e navegador desenham o mesmo dia
+const ConteudoAgenda = async () => {
+  const mentorias = await buscarMinhasMentorias({ diasAtras: 90 });
+  return <Calendario hoje={diaDeHoje()} mentorias={mentorias} />;
+};
+
+const Agenda = () => {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
@@ -12,8 +19,10 @@ export default function Agenda() {
       </header>
 
       <Suspense fallback={<p className="text-sm text-[#595959]">Carregando calendário...</p>}>
-        <Calendario />
+        <ConteudoAgenda />
       </Suspense>
     </div>
   );
-}
+};
+
+export default Agenda;
