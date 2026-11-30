@@ -7,7 +7,8 @@ const ROTAS_PROTEGIDAS = [
   "/vagas",
   "/mentoria-ia",
   "/cursos",
-  "/mentores-rh",
+  "/agendamento-mentor",
+  "/profile",
   "/agenda",
 ];
 const ROTAS_DE_AUTH = ["/auth", "/signup"];

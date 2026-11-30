@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Accessibility, ArrowLeft, Briefcase, ExternalLink, GraduationCap, Languages, Star } from "lucide-react";
-import type { Mentor } from "../_lib/tipos";
+import type { Mentor, MinhaMentoria } from "../_lib/tipos";
 import { NOMES_FORMACAO } from "../_lib/tipos";
 import { buscarServicos } from "../_lib/utils";
 import AgendarMentoria from "./AgendarMentoria";
@@ -10,7 +10,7 @@ const caixa =
   "rounded-[16px] border border-[#d9d9d9] bg-white px-6 pt-5 pb-6 shadow-[0px_2px_6px_rgba(0,0,0,0.06)]";
 const tituloSecao = "text-base font-semibold text-black";
 
-export default function PerfilMentor({ mentor }: { mentor: Mentor }) {
+const PerfilMentor = ({ mentor, minhas }: { mentor: Mentor; minhas: MinhaMentoria[] }) => {
   const atual = mentor.experiencias[0];
   const servicos = buscarServicos(mentor.servicos);
   const primeiroNome = mentor.nome.split(" ")[0];
@@ -158,9 +158,11 @@ export default function PerfilMentor({ mentor }: { mentor: Mentor }) {
         </div>
 
         <aside id="agendar" className="scroll-mt-6 lg:sticky lg:top-6">
-          <AgendarMentoria mentor={mentor} servicos={servicos} />
+          <AgendarMentoria mentor={mentor} servicos={servicos} minhas={minhas} />
         </aside>
       </div>
     </div>
   );
-}
+};
+
+export default PerfilMentor;

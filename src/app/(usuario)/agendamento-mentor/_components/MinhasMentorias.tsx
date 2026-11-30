@@ -1,63 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarCheck, Check, Copy, Link2, X } from "lucide-react";
-import type { AgendamentoLocal } from "../_lib/agendamentosLocais";
-import { cancelarAgendamento, useAgendamentos } from "../_lib/agendamentosLocais";
+import { cancelarMentoria } from "../actions";
 import { lerData } from "../_lib/horarios";
+import type { MinhaMentoria } from "../_lib/tipos";
 
-export default function MinhasMentorias() {
-  const agendamentos = useAgendamentos();
-  const [agora] = useState(() => new Date());
-
-  const proximas = agendamentos
-    .filter((item) => {
-      const dia = lerData(item.dia);
-      if (!dia) return false;
-      const [h, m] = item.fim.split(":").map(Number);
-      return new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), h, m) > agora;
-    })
-    .sort((a, b) => `${a.dia} ${a.hora}`.localeCompare(`${b.dia} ${b.hora}`));
-
-  if (proximas.length === 0) return null;
-
-  return (
-    <section aria-labelledby="titulo-minhas-mentorias" className="flex flex-col gap-3">
-      <h2 id="titulo-minhas-mentorias" className="flex items-center gap-2 text-base font-semibold text-[#2d2d2d]">
-        <CalendarCheck className="size-5 text-[#0f1b3d]" aria-hidden />
-        Suas mentorias
-        <span className="rounded-full bg-[#e8edf8] px-2 py-0.5 text-xs text-[#0f1b3d]">{proximas.length}</span>
-      </h2>
-
-      <ul className="grid gap-3 md:grid-cols-2">
-        {proximas.map((item) => (
-          <ItemMentoria key={item.id} agendamento={item} />
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function ItemMentoria({ agendamento }: { agendamento: AgendamentoLocal }) {
+const ItemMentoria = ({ mentoria }: { mentoria: MinhaMentoria }) => {
   const [linkVisivel, setLinkVisivel] = useState(false);
   const [confirmandoCancelamento, setConfirmandoCancelamento] = useState(false);
   const [copiado, setCopiado] = useState(false);
+  const [erro, setErro] = useState("");
+  const [cancelando, iniciarCancelamento] = useTransition();
 
-  const dia = lerData(agendamento.dia);
+  const dia = lerData(mentoria.dia);
   const semana = dia?.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
   const mes = dia?.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
 
-  async function copiar() {
+  const copiar = async () => {
     try {
-      await navigator.clipboard.writeText(agendamento.link);
+      await navigator.clipboard.writeText(mentoria.link);
       setCopiado(true);
       setTimeout(() => setCopiado(false), 2000);
     } catch {
       // sem permissão para copiar
     }
-  }
+  };
+
+  const cancelar = () => {
+    setErro("");
+    iniciarCancelamento(async () => {
+      const resultado = await cancelarMentoria(mentoria.id);
+      if (resultado?.erro) setErro(resultado.erro);
+    });
+  };
 
   return (
     <li className="flex flex-col gap-3 rounded-[16px] border border-[#d9d9d9] bg-white p-4 shadow-[0px_2px_6px_rgba(0,0,0,0.06)]">
@@ -69,16 +47,18 @@ function ItemMentoria({ agendamento }: { agendamento: AgendamentoLocal }) {
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <p className="truncate text-sm font-semibold text-[#2d2d2d]">{agendamento.servicoNome}</p>
+          <p className="truncate text-sm font-semibold text-[#2d2d2d]">{mentoria.servicoNome}</p>
           <p className="text-sm text-[#595959]">
-            {agendamento.hora} às {agendamento.fim}
+            {mentoria.hora} às {mentoria.fim}
           </p>
           <Link
-            href={`/agendamento-mentor/${agendamento.mentorId}`}
+            href={`/agendamento-mentor/${mentoria.mentorId}`}
             className="flex w-fit items-center gap-1.5 text-sm text-[#595959] hover:text-[#0f1b3d]"
           >
-            <Image src={agendamento.fotoUrl} alt="" width={20} height={20} className="size-5 rounded-full object-cover" />
-            com {agendamento.mentorNome}
+            {mentoria.fotoUrl && (
+              <Image src={mentoria.fotoUrl} alt="" width={20} height={20} className="size-5 rounded-full object-cover" />
+            )}
+            com {mentoria.mentorNome}
           </Link>
         </div>
       </div>
@@ -86,12 +66,12 @@ function ItemMentoria({ agendamento }: { agendamento: AgendamentoLocal }) {
       {linkVisivel && (
         <div className="flex items-center gap-2 rounded-lg bg-[#e8edf8] px-3 py-2">
           <a
-            href={agendamento.link}
+            href={mentoria.link}
             target="_blank"
             rel="noopener noreferrer"
             className="min-w-0 flex-1 truncate text-xs font-medium text-[#0f1b3d] underline underline-offset-2"
           >
-            {agendamento.link}
+            {mentoria.link}
             <span className="sr-only">(abre em outra aba)</span>
           </a>
           <button
@@ -105,6 +85,12 @@ function ItemMentoria({ agendamento }: { agendamento: AgendamentoLocal }) {
         </div>
       )}
 
+      {erro && (
+        <p role="alert" className="text-sm font-medium text-[#c62828]">
+          {erro}
+        </p>
+      )}
+
       <div className="flex items-center justify-between gap-2 border-t border-[#e5e5e5] pt-3">
         {confirmandoCancelamento ? (
           <>
@@ -112,17 +98,19 @@ function ItemMentoria({ agendamento }: { agendamento: AgendamentoLocal }) {
             <span className="flex gap-1">
               <button
                 type="button"
+                disabled={cancelando}
                 onClick={() => setConfirmandoCancelamento(false)}
-                className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#595959] transition hover:bg-[#f1f3f7]"
+                className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#595959] transition hover:bg-[#f1f3f7] disabled:opacity-50"
               >
                 Não
               </button>
               <button
                 type="button"
-                onClick={() => cancelarAgendamento(agendamento.id)}
-                className="rounded-lg bg-[#c62828] px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-[#a52020]"
+                disabled={cancelando}
+                onClick={cancelar}
+                className="rounded-lg bg-[#c62828] px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-[#a52020] disabled:opacity-60"
               >
-                Sim, cancelar
+                {cancelando ? "Cancelando..." : "Sim, cancelar"}
               </button>
             </span>
           </>
@@ -149,4 +137,27 @@ function ItemMentoria({ agendamento }: { agendamento: AgendamentoLocal }) {
       </div>
     </li>
   );
-}
+};
+
+// o servidor já manda só as que ainda não acabaram, em ordem
+const MinhasMentorias = ({ mentorias }: { mentorias: MinhaMentoria[] }) => {
+  if (mentorias.length === 0) return null;
+
+  return (
+    <section aria-labelledby="titulo-minhas-mentorias" className="flex flex-col gap-3">
+      <h2 id="titulo-minhas-mentorias" className="flex items-center gap-2 text-base font-semibold text-[#2d2d2d]">
+        <CalendarCheck className="size-5 text-[#0f1b3d]" aria-hidden />
+        Suas mentorias
+        <span className="rounded-full bg-[#e8edf8] px-2 py-0.5 text-xs text-[#0f1b3d]">{mentorias.length}</span>
+      </h2>
+
+      <ul className="grid gap-3 md:grid-cols-2">
+        {mentorias.map((item) => (
+          <ItemMentoria key={item.id} mentoria={item} />
+        ))}
+      </ul>
+    </section>
+  );
+};
+
+export default MinhasMentorias;

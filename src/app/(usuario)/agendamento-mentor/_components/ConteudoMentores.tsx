@@ -1,7 +1,7 @@
 import { connection } from "next/server";
+import { buscarMentores, buscarMinhasMentorias } from "../_lib/buscarMentores";
 import { filtrarMentores, lerFiltros } from "../_lib/filtros";
 import { chaveDia } from "../_lib/horarios";
-import { MENTORES } from "../_lib/mentoresMock";
 import CardMentor from "./CardMentor";
 import FiltrosMentores from "./FiltrosMentores";
 import MinhasMentorias from "./MinhasMentorias";
@@ -11,15 +11,17 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function ConteudoMentores({ searchParams }: Props) {
+const ConteudoMentores = async ({ searchParams }: Props) => {
   await connection();
   const hoje = new Date();
   const filtros = lerFiltros(await searchParams, hoje);
-  const mentores = filtrarMentores(MENTORES, filtros);
+
+  const [todos, minhas] = await Promise.all([buscarMentores(), buscarMinhasMentorias()]);
+  const mentores = filtrarMentores(todos, filtros);
 
   return (
     <>
-      <MinhasMentorias />
+      <MinhasMentorias mentorias={minhas} />
 
       <FiltrosMentores filtros={filtros} hoje={chaveDia(hoje)} />
 
@@ -42,4 +44,6 @@ export default async function ConteudoMentores({ searchParams }: Props) {
       )}
     </>
   );
-}
+};
+
+export default ConteudoMentores;
