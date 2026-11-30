@@ -45,6 +45,8 @@ const useEntrevista = () => {
   const ctxRef = useRef<AudioContext | null>(null)
   const micCtxRef = useRef<AudioContext | null>(null)
   const micRef = useRef<MediaStream | null>(null)
+  // false quando a pessoa sai da sala; aí o iniciar() que ainda tava esperando desiste
+  const montadoRef = useRef(true)
   const analisadorRef = useRef<{ analyser: AnalyserNode; dados: Float32Array<ArrayBuffer> } | null>(null)
   const fontesRef = useRef(new Set<AudioBufferSourceNode>())
   const proximoRef = useRef(0)
@@ -112,6 +114,8 @@ const useEntrevista = () => {
   const iniciar = async () => {
     if (wsRef.current) return
     setStatus("conectando")
+    // vira true se essa tentativa deu erro; o mic que chegar depois disso é desligado na hora
+    let desistiu = false
 
     try {
       const ctx = new AudioContext({ sampleRate: taxa })
@@ -130,10 +134,22 @@ const useEntrevista = () => {
         fetch("/api/voz/token", { method: "POST" }),
         navigator.mediaDevices.getUserMedia({
          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true}
+        }).then((mic) => {
+          // se o token já falhou ou a pessoa saiu da sala enquanto o mic carregava, desligo na hora
+          if (desistiu || !montadoRef.current) {
+            mic.getTracks().forEach((t) => t.stop())
+            return mic
+          }
+          // guardo o mic assim que liberar, senão se o token falhar o encerrar() não acha ele pra desligar
+          micRef.current = mic
+          return mic
         }),
         micCtx.audioWorklet.addModule("/worklets/microfone.js")
       ])
-      micRef.current = mic
+      if (!montadoRef.current) {
+        encerrar()
+        return
+      }
       if (!resposta.ok) throw new Error(`token falhou (${resposta.status})`)
       const { token } = await resposta.json()
 
@@ -214,6 +230,7 @@ const useEntrevista = () => {
       }
     } catch (erro) {
       console.error("[entrevista]", erro)
+      desistiu = true
       encerrar()
       setStatus("erro")
     }
@@ -221,7 +238,10 @@ const useEntrevista = () => {
 
 
   useEffect(() => {
+    // volta pra true porque o StrictMode monta, desmonta e monta de novo em dev
+    montadoRef.current = true
     return () => {
+      montadoRef.current = false
       wsRef.current?.close(1000)
       ctxRef.current?.close()
       micCtxRef.current?.close()
