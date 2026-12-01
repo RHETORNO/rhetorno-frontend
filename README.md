@@ -33,7 +33,7 @@ As páginas públicas (`/`, `/como-funciona`, `/sobre`) apresentam o produto e o
 
 - Node.js 20.9 ou superior
 - Um projeto no Supabase com as tabelas da plataforma
-- A API .NET de análise de currículo rodando (localmente ela responde em `http://localhost:5155`)
+- A API .NET de análise de currículo rodando (localmente ela responde em `http://localhost:5080`)
 - Para a entrevista com IA: [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) com `az login` feito numa conta com acesso ao recurso da Azure
 
 ### Passo a passo
