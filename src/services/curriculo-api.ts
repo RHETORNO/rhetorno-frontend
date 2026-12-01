@@ -1,5 +1,8 @@
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "") || "http://localhost:5155"
+const urlDaApi = () => {
+  const url = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "")
+  if (!url) throw new Error("NEXT_PUBLIC_API_URL não está configurada no .env.")
+  return url
+}
 
 export interface EnviarDiagnosticoParams {
   arquivoPdf: File
@@ -128,7 +131,7 @@ export async function iniciarDiagnosticoCurriculo(
     formData.append("descricaoComplementar", params.descricaoComplementar)
   }
 
-  const response = await fetch(`${API_BASE_URL}/api/curriculo/diagnostico`, {
+  const response = await fetch(`${urlDaApi()}/api/curriculo/diagnostico`, {
     method: "POST",
     body: formData,
   })
@@ -139,7 +142,7 @@ export async function iniciarDiagnosticoCurriculo(
 export async function finalizarAvaliacaoCurriculo(
   payload: AvaliacaoFinalPayload
 ): Promise<AvaliacaoCurriculoResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/curriculo/avaliar`, {
+  const response = await fetch(`${urlDaApi()}/api/curriculo/avaliar`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
